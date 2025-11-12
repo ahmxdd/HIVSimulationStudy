@@ -1,1 +1,4 @@
-{}
+{
+    "julia.environmentPath": "~/Downloads/HIV_project",
+    "julia.executablePath": "/Users/ahmadali/.julia/juliaup/julia-1.11.6+0.aarch64.apple.darwin14/bin/julia"
+}
