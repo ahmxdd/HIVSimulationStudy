@@ -135,10 +135,12 @@ const LOD_LOG10 = log10(50.0)
     
     p_i = similar(prob.p, typeof(β)); p_i .= prob.p; p_i[4] = β; p_i[18] = m
     new_prob = remake(prob, p=p_i)
+    #sol = solve(new_prob, Tsit5(), saveat=times, save_everystep=false, reltol=1e-2, abstol=1e-2, verbose=false)
     sol = try solve(new_prob, Rodas5P(autodiff=false), saveat=times, save_everystep=false, reltol=1e-3, abstol=1e-3, verbose=false) catch e; @addlogprob! -Inf; return; end
     if sol.retcode != :Success; @addlogprob! -Inf; return; end
 
     # --- Likelihood Calculation ---
+    # Test Part 1:
     model_V = clamp.(sol[4, :], 1e-16, Inf); model_logV = log10.(model_V); model_T = sol[1, :]
     for j in 1:length(times)
         observed_data = filter(!ismissing, data_log_V[:, j])
@@ -154,7 +156,7 @@ const LOD_LOG10 = log10(50.0)
         observed_cd4 = data_CD4[:, j]
         @addlogprob! sum(logpdf.(Normal(model_T[j], σₜ), observed_cd4))
     end
-    
+    # Tests Part 2:
     # model_V = clamp.(sol[4, :], 1e-16, Inf); model_logV = log10.(model_V); model_T = sol[1, :]
     # # This loop replaces your entire likelihood section for viral load
     # for j in 1:length(times)
@@ -193,7 +195,7 @@ for (prior_spec, dataset, out_dir) in runs_to_execute
     mkpath(out_dir)
 
     model_instance = fit_HIV_unified(dataset, data_mat_CD4, times, initial_prob, prior_spec)
-    chain = sample(model_instance, NUTS(0.8), MCMCThreads(), 5000, 4; progress=true)
+    chain = sample(model_instance, NUTS(0.8), MCMCThreads(), 3000, 4; progress=true)
 
     println("Saving results to '$out_dir'...")
     serialize(joinpath(out_dir, "chain.jls"), chain)

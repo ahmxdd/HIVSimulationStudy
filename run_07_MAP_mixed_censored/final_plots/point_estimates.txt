@@ -1,7 +1,0 @@
---- Point Estimates (Posterior Mean) ---
-Run Directory: run_07_MAP_mixed_censored
-------------------------------------------
-β: 1.0427209877854683e-5
-m: 4.998382345171353
-σᵥ (Noise for log10(Viral Load)): 2.9099156148918426
-σₜ (Noise for CD4 T-cells): 72413.51988295192
